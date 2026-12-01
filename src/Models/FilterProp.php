@@ -37,36 +37,6 @@ class FilterProp extends DataObject
         'TagItems' => FilterPropRelation::class.'.Tag',
     ];
 
-//    /**
-//     * Example iterator placeholder for belongs_many_many.
-//     * This is a list of arbitrary types of objects (NOT a traditional ArrayList, so cannot do '->column(XY)' etc).
-//     *
-//     * For a regular ArrayList, eg: Page::get()->filter('ID',  FilterPropRelation::get()->filter('CategoryID', $cat->ID)->column('ItemID'));
-//     *
-//     * @return Generator|DataObject[]
-//     */
-//    public function CatItems()
-//    {
-//        foreach ( $this->CatItems() as $filterPropRelItem ) {
-//            yield $filterPropRelItem->Item();
-//        }
-//    }
-//
-//    /**
-//     * Example iterator placeholder for belongs_many_many.
-//     * This is a list of arbitrary types of objects (NOT a traditional ArrayList, so cannot do '->column(XY)' etc).
-//     *
-//     * For a regular ArrayList, eg: Page::get()->filter('ID',  FilterPropRelation::get()->filter('TagID', $cat->ID)->column('ItemID'));
-//     *
-//     * @return Generator|DataObject[]
-//     */
-//    public function TagItems()
-//    {
-//        foreach ( $this->TagItems() as $filterPropRelItem ) {
-//            yield $filterPropRelItem->Item();
-//        }
-//    }
-
     public function Items()
     {
         $itemIDs = FilterPropRelation::get()
@@ -74,18 +44,6 @@ class FilterProp extends DataObject
             ->column('ItemID');
         return SiteTree::get()->filter('ID', count($itemIDs) ? $itemIDs : -1);
     }
-
-//    public function CatItems()
-//    {
-//        $itemIDs = FilterPropRelation::get()->filter('CategoryID', $this->ID)->column('ItemID');
-//        return SiteTree::get()->filter('ID', count($itemIDs) ? $itemIDs : -1);
-//    }
-//
-//    public function TagItems()
-//    {
-//        $itemIDs = FilterPropRelation::get()->filter('TagID', $this->ID)->column('ItemID');
-//        return SiteTree::get()->filter('ID', count($itemIDs) ? $itemIDs : -1);
-//    }
 
     #[Override]
     protected function onBeforeWrite()

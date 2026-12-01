@@ -103,19 +103,6 @@ class HolderControllerExtension extends Extension
             # MySQL/MariaDB (#4). The same period as a range on the stored value works on every
             # database adapter and lets the database use an index on the date field:
             # start of the period inclusive, start of the next period exclusive.
-            // $dateFilter = [];
-            // if ($year) {
-            //     $dateFilter[ sprintf('YEAR("%s")', $dateField) ] = $year;
-            // }
-            // if ($month) {
-            //     $dateFilter[ sprintf('MONTH("%s")', $dateField) ] = $month;
-            // }
-            // if ($day) {
-            //     $dateFilter[ sprintf('DAY("%s")', $dateField) ] = $day;
-            // }
-            // if ( $dateFilter !== [] ) {
-            //     $items = $items->where($dateFilter);
-            // }
             $period = $this->datePeriod($year, $month, $day);
             if ($period === null) {
                 # Names no real period (month 13, 30 February, not a number): YEAR()/MONTH()/DAY()

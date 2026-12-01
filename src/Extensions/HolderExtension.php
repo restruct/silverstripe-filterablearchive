@@ -134,7 +134,6 @@ class HolderExtension extends Extension
             }
             # removeByName("Categories") used to sit here, so whether a Categories field or tab was
             # removed depended on the date archive setting (#5); it now sits in the categories block
-            // $fields->removeByName("Categories");
             $fields->addFieldsToTab($insertOnTab, $dateFields, $insertBefore);
         }
 

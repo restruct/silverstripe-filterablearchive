@@ -52,7 +52,6 @@ class ItemExtension extends Extension
         if ($HolderPage && $HolderPage->ArchiveActive()
             && $dateFieldName && !in_array($dateFieldName, ['Created', 'LastEdited'])
         ) {
-//            $dateField = DateField::create($dateFieldName);
             # The db field's own form field: a DatetimeField for a Datetime, so saving keeps the time
             # (a plain DateField reset it to 00:00:00 on every save); DateField as the fallback
             $dateField = $dbDateField->scaffoldFormField() ?: DateField::create($dateFieldName);
