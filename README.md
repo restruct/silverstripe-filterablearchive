@@ -87,7 +87,7 @@ Then run `dev/build` (Silverstripe 5) or `sake db:build` (Silverstripe 6).
 
 | Branch | Module version | Silverstripe | PHP |
 |--------|----------------|--------------|-----|
-| `main` | `3.1.x` | `^5 \|\| ^6` | `^8.1` |
+| `main` | `3.2.x` | `^5 \|\| ^6` | `^8.1` |
 | (tags only) | `3.0.x` | `^6` | `^8.3` |
 | (tags only) | `2.0.11` | `^4 \|\| ^5` | as Silverstripe requires |
 | (tags only) | `2.0` - `2.0.10` | `^4` | as Silverstripe requires |
@@ -132,6 +132,14 @@ App\PageTypes\NewsItem:
 Then, in the CMS, enable the date archive, categories and/or tags on the holder page and
 save/publish it. Categories and tags are created on the holder (or inline, from an item's tag
 field) and belong to that holder only.
+
+**Who may do what with a category or tag** follows its holder page (since 3.2.0): viewing one needs
+view rights on the holder; editing, deleting or creating one needs edit rights on the holder. An
+item's tag fields offer creating a new category or tag only to a member who may create one there.
+Without a known holder, creating one needs access to the CMS pages section (`CMS_ACCESS_CMSMain`,
+config `FilterProp.cms_permission_code`), and so does acting on a category or tag whose holder is
+gone. An extension on `FilterProp` with `canView`/`canEdit`/`canDelete`/`canCreate` still decides
+first, as in core.
 
 [restruct/silverstripe-newsgrid](https://github.com/restruct/silverstripe-newsgrid) (manage news
 items from a GridField) applies this module for you when both are installed.
@@ -220,7 +228,8 @@ On an item (`ItemExtension`):
 | `getRelatedItems()` | Other items sharing a tag or category with this one (only for filters the holder has on), each listed once. |
 
 On a category or tag (`FilterProp`): `Title`, `URLSegment` (derived from the title on write),
-`Link` (the holder, filtered by it) and `Items()` (the pages linked to it).
+`Link` (the holder, filtered by it), `Items()` (the pages linked to it) and `getHolderPage()` (the
+holder it belongs to, or null). `canCreate()` accepts the holder as `$context['Parent']`.
 
 ### Running the tests
 
