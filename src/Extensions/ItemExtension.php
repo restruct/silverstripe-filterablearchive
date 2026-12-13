@@ -2,6 +2,7 @@
 
 namespace Restruct\SilverStripe\FilterableArchive\Extensions;
 
+use Restruct\SilverStripe\FilterableArchive\FilterProp;
 use Restruct\SilverStripe\FilterableArchive\FilterPropRelation;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Core\Extension;
@@ -58,6 +59,10 @@ class ItemExtension extends Extension
             $fields->insertbefore("Content", $dateField);
         }
 
+        # Asked once for both TagFields; the current user is the one building the form
+        $canCreateProps = $HolderPage
+            && FilterProp::singleton()->canCreate(null, ['Parent' => $HolderPage]);
+
         // Add Categories field
         if ($HolderPage && $HolderPage->CategoriesActive()) {
             $fields->removeByName("Categories");
@@ -70,7 +75,10 @@ class ItemExtension extends Extension
                 $this->owner->Categories()
             );
             //$categoriesField->setShouldLazyLoad(true); // tags should be lazy loaded (nope, gets all instead of just the parent's cats/tags)
-            $categoriesField->setCanCreate(true); // new tag DataObjects can be created (@TODO check privileges)
+            # New tag DataObjects can be created inline, but only by a member who may create one on
+            # this holder (FilterProp::canCreate(): edit rights on the holder; extensions first).
+            # Formerly always true, with a "@TODO check privileges" here (#3).
+            $categoriesField->setCanCreate($canCreateProps);
             $fields->insertbefore("Content", $categoriesField);
         }
 
@@ -86,7 +94,10 @@ class ItemExtension extends Extension
                 $this->owner->Tags()
             );
             //$tagsField->setShouldLazyLoad(true); // tags should be lazy loaded (nope, gets all instead of just the parent's cats/tags)
-            $tagsField->setCanCreate(true); // new tag DataObjects can be created (@TODO check privileges)
+            # New tag DataObjects can be created inline, but only by a member who may create one on
+            # this holder (FilterProp::canCreate(): edit rights on the holder; extensions first).
+            # Formerly always true, with a "@TODO check privileges" here (#3).
+            $tagsField->setCanCreate($canCreateProps);
             $fields->insertbefore("Content", $tagsField);
         }
     }

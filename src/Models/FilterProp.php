@@ -6,6 +6,8 @@ use Override;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBVarchar;
+use SilverStripe\Security\Permission;
+use SilverStripe\Security\Security;
 use SilverStripe\View\Parsers\URLSegmentFilter;
 
 /**
@@ -80,58 +82,129 @@ class FilterProp extends DataObject
     }
 
     /**
+     * The permission that stands in for the holder where no holder is known: access to the CMS
+     * pages section, where categories and tags are edited (on the holder, and on its items).
+     */
+    private static $cms_permission_code = 'CMS_ACCESS_CMSMain';
+
+    /**
+     * The holder page this category or tag belongs to (CatHolderPage for a category,
+     * TagHolderPage for a tag), or null when it has none.
+     *
+     * @return SiteTree|null
+     */
+    public function getHolderPage()
+    {
+        if ($this->CatHolderPageID) {
+            $holder = $this->CatHolderPage();
+        } elseif ($this->TagHolderPageID) {
+            $holder = $this->TagHolderPage();
+        } else {
+            return null;
+        }
+
+        # A has_one to a deleted page returns an empty, unsaved record: treat it as no holder
+        return ($holder && $holder->exists()) ? $holder : null;
+    }
+
+    /**
+     * Without a holder, only CMS users may act on a category or tag.
+     */
+    protected function hasCmsAccess($member): bool
+    {
+        return (bool) Permission::checkMember($member, static::config()->get('cms_permission_code'));
+    }
+
+    /**
+     * May the member add a category or tag? With a holder known (passed as $context['Parent'],
+     * as for SiteTree::canCreate(), or set on this record), that needs edit rights on the holder;
+     * without one, CMS access. Extensions decide first, as in core.
+     *
+     * @param \SilverStripe\Security\Member|null $member null = the current user
+     * @param array $context ['Parent' => holder page] when known
      * @return boolean
      */
     #[Override]
     public function canCreate($member = null, $context = [])
     {
+        $member = $member ?: Security::getCurrentUser();
         $extended = $this->extendedCan(__FUNCTION__, $member, $context);
         if ( $extended !== null ) {
             return $extended;
         }
 
-        return true;
+        $holder = $context['Parent'] ?? $this->getHolderPage();
+        if ($holder) {
+            return (bool) $holder->canEdit($member);
+        }
+
+        return $this->hasCmsAccess($member);
     }
 
     /**
+     * A category or tag is as visible as its holder page. Without a holder it is shown nowhere,
+     * so only CMS users may view it.
+     *
      * @return boolean
      */
     #[Override]
     public function canView($member = null, $context = [])
     {
+        $member = $member ?: Security::getCurrentUser();
         $extended = $this->extendedCan(__FUNCTION__, $member, $context);
         if ( $extended !== null ) {
             return $extended;
         }
 
-        return true;
+        $holder = $this->getHolderPage();
+        if ($holder) {
+            return (bool) $holder->canView($member);
+        }
+
+        return $this->hasCmsAccess($member);
     }
 
     /**
+     * Editing a category or tag is editing its holder page (it is managed on the holder).
+     *
      * @return boolean
      */
     #[Override]
     public function canEdit($member = null, $context = [])
     {
+        $member = $member ?: Security::getCurrentUser();
         $extended = $this->extendedCan(__FUNCTION__, $member, $context);
         if ( $extended !== null ) {
             return $extended;
         }
 
-        return true;
+        $holder = $this->getHolderPage();
+        if ($holder) {
+            return (bool) $holder->canEdit($member);
+        }
+
+        return $this->hasCmsAccess($member);
     }
 
     /**
+     * Deleting a category or tag needs edit rights on its holder page, as editing does.
+     *
      * @return boolean
      */
     #[Override]
     public function canDelete($member = null, $context = [])
     {
+        $member = $member ?: Security::getCurrentUser();
         $extended = $this->extendedCan(__FUNCTION__, $member, $context);
         if ( $extended !== null ) {
             return $extended;
         }
 
-        return true;
+        $holder = $this->getHolderPage();
+        if ($holder) {
+            return (bool) $holder->canEdit($member);
+        }
+
+        return $this->hasCmsAccess($member);
     }
 }

@@ -1,5 +1,38 @@
 # Changelog
 
+## 3.2.0 (2026-12-13)
+
+### Changed
+
+- **Categories and tags (`FilterProp`) now enforce the permissions of their holder page** (#3).
+  Until now `canView()`, `canEdit()`, `canDelete()` and `canCreate()` returned `true` for everyone,
+  anonymous visitors included, unless an extension said otherwise. The CMS only reaches them through
+  the holder's edit form, so this enforces what the CMS already implied, but any other way in (a
+  custom endpoint, GraphQL or an API) inherited "everyone may". Now:
+  - `canView()`: the member may view the holder page.
+  - `canEdit()`, `canDelete()`: the member may edit the holder page.
+  - `canCreate()`: the member may edit the holder page when one is known (pass it as
+    `$context['Parent']`, as for `SiteTree::canCreate()`); otherwise the member needs CMS pages
+    access (`CMS_ACCESS_CMSMain`, config `FilterProp.cms_permission_code`).
+  - A category or tag whose holder no longer exists: CMS pages access for all four.
+  - Extensions still decide first (`extendedCan()`), as in core; the current user is used when no
+    member is passed.
+- **An item's Categories and Tags fields offer creating a new one only when the member may create
+  it** (`FilterProp::canCreate()` with the item's holder): an editor without edit rights on the
+  holder can still pick existing categories and tags, but no longer adds new ones to the holder.
+  This replaces the two `@TODO check privileges` on the `TagField`s.
+
+### Added
+
+- `FilterProp::getHolderPage()`: the holder page a category or tag belongs to, or null.
+
+### Upgrading
+
+- Nothing to do for a CMS set up as usual: an editor who can edit the holder page can still do
+  everything with its categories and tags. Code that reads or writes categories or tags as another
+  member, or as nobody (a front-end form, a task that checks `canEdit()`), now gets the holder's
+  answer; grant it through an extension on `FilterProp` if that is what you want.
+
 ## 3.1.2 (2026-11-09)
 
 ### Fixed
