@@ -56,8 +56,12 @@ class FilterPropPermissionsTest extends SapphireTest
 
         # Two CMS users: one in the group the holder names as its editors, one outside it. The
         # holder is set to "only these groups may edit" so the difference is the holder's alone.
+        # createMemberWithPermission() caches one member per permission code, so the second CMS
+        # user is added to that member's group by hand
         $this->editor = $this->createMemberWithPermission('CMS_ACCESS_CMSMain');
-        $this->author = $this->createMemberWithPermission('CMS_ACCESS_CMSMain');
+        $this->author = Member::create(['Email' => 'author@example.com']);
+        $this->author->write();
+        $this->author->Groups()->add($this->editor->Groups()->first());
         $editors = Group::create(['Title' => 'Archive editors']);
         $editors->write();
         $editors->Members()->add($this->editor);
